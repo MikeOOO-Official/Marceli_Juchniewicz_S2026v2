@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 7b8702286dffa4047858dec54a30a89f
+guid: 53a8e007e5ef25b4e9eed6b11d6639e5
 ModelImporter:
   serializedVersion: 22200
   internalIDToNameTable: []
@@ -8,12 +8,12 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: body
-    second: {fileID: 2100000, guid: b6a260aad7715284ea64f612977c15f9, type: 2}
+    second: {fileID: 2100000, guid: 4eb525946f067c6419274ada67ad3f94, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: texture atlas
-    second: {fileID: 2100000, guid: 7271559f143820d44ad63a9ef3a3d02a, type: 2}
+    second: {fileID: 2100000, guid: 47663b736b48f984f9f8469ac7bd0b2a, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

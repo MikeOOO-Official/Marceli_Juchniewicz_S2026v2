@@ -24,30 +24,31 @@ public class animScriptController : MonoBehaviour
     {
         bool isRunning = animator.GetBool(isRunningHash);
         bool isWalking = animator.GetBool(isWalkingHash);
-        bool forwardPressed = Input.GetKey("w");
+        bool rightPressed = Input.GetKey("a");
+        bool leftPressed = Input.GetKey("d");
         bool runPressed = Input.GetKey("left shift");
 
-        if (!isWalking && forwardPressed)
+        if (!isWalking && leftPressed)
         {
 
             animator.SetBool(isWalkingHash, true);
         }
 
-        if (isWalking && !forwardPressed)
+        if (isWalking && !leftPressed)
         {
 
             animator.SetBool(isWalkingHash, false);
 
         }
 
-        if (!isRunning && (runPressed && forwardPressed))
+        if (!isRunning && (runPressed && leftPressed))
         {
 
             animator.SetBool(isRunningHash, true);
 
         }
 
-        if (isRunning && (!runPressed || !forwardPressed))
+        if (isRunning && (!runPressed || !leftPressed))
         {
 
             animator.SetBool(isRunningHash, false);

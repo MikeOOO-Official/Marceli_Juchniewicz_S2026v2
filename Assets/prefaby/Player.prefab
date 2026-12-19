@@ -385,7 +385,8 @@ MonoBehaviour:
   walkSpeed: 1
   sprintSpeed: 3
   jumpForce: 5
-  boxSize: {x: 0.7, y: 0.1}
+  jumpCooldown: 0.1
+  boxSize: {x: 0.5, y: 0.1}
   castDistance: -0.01
   groundLayer:
     serializedVersion: 2

@@ -15,8 +15,18 @@ public class characterController : MonoBehaviour
     private float sprintSpeed;
     [SerializeField]
     private float jumpForce;
+    [SerializeField] 
+    private float jumpCooldown = 0.1f;
 
     private bool jump = false;
+    public bool Jump => jump;
+    private float nextJumpTime;
+
+    private float coyoteTime = 0.2f;
+    private float coyoteTimeCounter;
+
+    private float jumpBufferTime = 0.2f;
+    private float jumpBufferCounter;
 
     public Vector2 boxSize;
     public float castDistance;
@@ -60,9 +70,28 @@ public class characterController : MonoBehaviour
             isSprinting = false;
         }
 
-        if(Input.GetKeyDown(KeyCode.Space) && IsGrounded())
+        if (IsGrounded() && Time.time >= nextJumpTime && rb2D.velocity.y <= 0.05f)
+        {
+            coyoteTimeCounter = coyoteTime;
+        }
+        else
+        {
+            coyoteTimeCounter -= Time.deltaTime;
+        }
+
+        if ((Input.GetKeyDown(KeyCode.Space)))
+        {
+            jumpBufferCounter = jumpBufferTime;
+        }
+        else
+        {
+            jumpBufferCounter -= Time.deltaTime;
+        }
+
+        if (coyoteTimeCounter > 0f && jumpBufferCounter > 0f && Time.time >= nextJumpTime)
         {
             jump = true;
+
         }
 
         
@@ -88,20 +117,26 @@ public class characterController : MonoBehaviour
         if (jump)
         {
             rb2D.velocity = new Vector2(rb2D.velocity.x, jumpForce);
+            nextJumpTime = Time.time + jumpCooldown;
+            coyoteTimeCounter = 0f;
+            jumpBufferCounter = 0f;
             jump = false;
         }
+
 
 
 
     }
     public bool IsGrounded()
     {
-        if(Physics2D.BoxCast(transform.position, boxSize, 0, -transform.up, castDistance, groundLayer))
+        if(Physics2D.BoxCast(transform.position, boxSize, 0f, -transform.up, castDistance, groundLayer))
         {
+            
             return true;
         }
         else
         {
+           
             return false;
         }
 
@@ -112,6 +147,7 @@ public class characterController : MonoBehaviour
         
     }
 
+    
     private void OnDrawGizmos()
     {
         Gizmos.DrawWireCube(transform.position-transform.up * castDistance, boxSize);

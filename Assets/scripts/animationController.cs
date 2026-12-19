@@ -9,6 +9,7 @@ public class animScriptController : MonoBehaviour
     Animator animator;
     int isWalkingHash;
     int isRunningHash;
+    private float move;
 
 
     // Start is called before the first frame update
@@ -22,33 +23,33 @@ public class animScriptController : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        move = Input.GetAxisRaw("Horizontal");
         bool isRunning = animator.GetBool(isRunningHash);
-        bool isWalking = animator.GetBool(isWalkingHash);
-        bool rightPressed = Input.GetKey("a");
-        bool leftPressed = Input.GetKey("d");
-        bool runPressed = Input.GetKey("left shift");
-
-        if (!isWalking && leftPressed)
+        bool isWalking = animator.GetBool(isWalkingHash);    
+        bool runPressed = Input.GetKey(KeyCode.LeftShift);
+        
+        if (!isWalking && move != 0)
         {
 
             animator.SetBool(isWalkingHash, true);
         }
-
-        if (isWalking && !leftPressed)
+     
+        if (isWalking && move == 0)
         {
 
             animator.SetBool(isWalkingHash, false);
 
         }
+       
 
-        if (!isRunning && (runPressed && leftPressed))
+        if (!isRunning && (runPressed && move != 0))
         {
 
             animator.SetBool(isRunningHash, true);
 
         }
 
-        if (isRunning && (!runPressed || !leftPressed))
+        if (isRunning && (!runPressed || move == 0))
         {
 
             animator.SetBool(isRunningHash, false);
@@ -58,4 +59,7 @@ public class animScriptController : MonoBehaviour
 
 
     }
+
+    
+
 }

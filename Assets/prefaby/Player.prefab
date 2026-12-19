@@ -308,7 +308,7 @@ Rigidbody2D:
   m_Simulated: 1
   m_UseFullKinematicContacts: 0
   m_UseAutoMass: 0
-  m_Mass: 80
+  m_Mass: 100
   m_LinearDrag: 0
   m_AngularDrag: 0.05
   m_GravityScale: 1
@@ -382,9 +382,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d1331c5b90d5f104d8ad15edae678cb7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  moveSpeed: 60
-  sprintSpeed: 160
-  jumpForce: 100
+  walkSpeed: 1
+  sprintSpeed: 3
+  jumpForce: 5
+  boxSize: {x: 0.7, y: 0.1}
+  castDistance: -0.01
+  groundLayer:
+    serializedVersion: 2
+    m_Bits: 64
 --- !u!4 &7999462457133639068 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 53a8e007e5ef25b4e9eed6b11d6639e5, type: 3}

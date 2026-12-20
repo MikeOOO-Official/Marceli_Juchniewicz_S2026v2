@@ -370,6 +370,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f7205f84dc9be104e9fcc82662a88e9b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  controller: {fileID: 463881410793779738}
 --- !u!114 &463881410793779738
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -385,9 +386,9 @@ MonoBehaviour:
   walkSpeed: 1
   sprintSpeed: 3
   jumpForce: 5
-  jumpCooldown: 0.1
+  jumpCooldown: 1.5
   boxSize: {x: 0.5, y: 0.1}
-  castDistance: -0.01
+  castDistance: -0.04
   groundLayer:
     serializedVersion: 2
     m_Bits: 64

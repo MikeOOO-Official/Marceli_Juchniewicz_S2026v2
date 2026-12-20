@@ -16,16 +16,16 @@ public class characterController : MonoBehaviour
     [SerializeField]
     private float jumpForce;
     [SerializeField] 
-    private float jumpCooldown = 0.1f;
+    private float jumpCooldown;
 
     private bool jump = false;
     public bool Jump => jump;
     private float nextJumpTime;
 
-    private float coyoteTime = 0.2f;
+    private float coyoteTime = 0.1f;
     private float coyoteTimeCounter;
 
-    private float jumpBufferTime = 0.2f;
+    private float jumpBufferTime = 0.1f;
     private float jumpBufferCounter;
 
     public Vector2 boxSize;

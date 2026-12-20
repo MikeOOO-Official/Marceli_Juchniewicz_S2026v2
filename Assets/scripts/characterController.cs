@@ -35,8 +35,34 @@ public class characterController : MonoBehaviour
     private float horizontal;
     private bool isSprinting;      
     private bool isFacingRight = true;
-    
 
+    private bool isGamePaused;
+
+
+    private void OnEnable()
+    {
+        pauseMenu.OnPauseChanged += HandlePauseChanged;
+    }
+
+    private void OnDisable()
+    {
+        pauseMenu.OnPauseChanged -= HandlePauseChanged;
+    }
+
+    private void HandlePauseChanged(bool paused)
+    {
+        isGamePaused = paused;
+
+        if (paused)
+        {
+            horizontal = 0f;
+            moveSpeed = 0f;
+            isSprinting = false;
+            jump = false;
+            jumpBufferCounter = 0f;
+            coyoteTimeCounter = 0f;
+        }
+    }
 
     // Start is called before the first frame update
     void Start()
@@ -47,6 +73,10 @@ public class characterController : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (isGamePaused)
+        {
+            return;
+        }
 
         horizontal = Input.GetAxisRaw("Horizontal");
 
@@ -100,8 +130,10 @@ public class characterController : MonoBehaviour
 
     private void FixedUpdate()
     {
-
-        
+        if (isGamePaused)
+        {
+            return;
+        }
 
         if (horizontal != 0)
         {

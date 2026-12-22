@@ -4,7 +4,6 @@ using UnityEngine;
 
 public class characterController : MonoBehaviour
 {
-
     private Rigidbody2D rb2D;
 
     private float moveSpeed = 0f;
@@ -15,19 +14,21 @@ public class characterController : MonoBehaviour
     private float sprintSpeed;
     [SerializeField]
     private float jumpForce;
-    [SerializeField] 
+    [SerializeField]
     private float jumpCooldown;
 
     [SerializeField] private Camera aimCamera;
-    [SerializeField] private Transform aimOrigin; 
-    [SerializeField] private float verticalDeadZone = 1.0f; 
+    [SerializeField] private Transform aimOrigin;
+    [SerializeField] private float verticalDeadZone = 1.0f;
     [SerializeField] private bool faceMouseWhenAiming = false;
     [SerializeField] private bool lockMovementWhileAiming = true;
+    [SerializeField] private weaponController weapon; 
 
     public bool IsAiming { get; private set; }
-    public float AimVertical { get; private set; } 
+    public float AimVertical { get; private set; }
     public float AimAngle { get; private set; }
     public bool IsFacingRight => isFacingRight;
+    public bool IsShotLocked => weapon != null && weapon.IsShotLocked; 
 
     private bool jump = false;
     public bool Jump => jump;
@@ -44,11 +45,19 @@ public class characterController : MonoBehaviour
     public LayerMask groundLayer;
 
     private float horizontal;
-    private bool isSprinting;      
+    private bool isSprinting;
     private bool isFacingRight = true;
 
     private bool isGamePaused;
 
+    
+    private void Awake()
+    {
+        if (weapon == null)
+        {
+            weapon = GetComponentInChildren<weaponController>(true);
+        }
+    }
 
     private void OnEnable()
     {
@@ -78,7 +87,6 @@ public class characterController : MonoBehaviour
         }
     }
 
-    // Start is called before the first frame update
     void Start()
     {
         rb2D = gameObject.GetComponent<Rigidbody2D>();
@@ -88,78 +96,21 @@ public class characterController : MonoBehaviour
         }
     }
 
-    // Update is called once per frame
     void Update()
     {
-        //if (isGamePaused)
-        //{
-        //    return;
-        //}
-
-        //horizontal = Input.GetAxisRaw("Horizontal");
-
-        //if (Input.GetKey(KeyCode.LeftShift))
-        //{
-        //    isSprinting = true;
-        //}
-        //else
-        //{
-        //    isSprinting = false;
-        //}
-
-        //UpdateAiming();
-
-        //if (!IsAiming || !faceMouseWhenAiming)
-        //{
-        //    if (horizontal > 0 && !isFacingRight)
-        //    {
-        //        isFacingRight = true;
-        //        PlayerFlip();
-        //    }
-        //    else if (horizontal < 0 && isFacingRight)
-        //    {
-        //        isFacingRight = false;
-        //        PlayerFlip();
-        //    }
-        //}
-
-        //if (horizontal > 0 && !isFacingRight)
-        //{
-        //    isFacingRight = true;
-        //    PlayerFlip();
-        //}
-        //else if(horizontal < 0 && isFacingRight)
-        //{
-        //    isFacingRight = false;
-        //    PlayerFlip();
-        //}
-
-
-        //if (IsGrounded() && Time.time >= nextJumpTime && rb2D.velocity.y <= 0.05f)
-        //{
-        //    coyoteTimeCounter = coyoteTime;
-        //}
-        //else
-        //{
-        //    coyoteTimeCounter -= Time.deltaTime;
-        //}
-
-        //if ((Input.GetKeyDown(KeyCode.Space)))
-        //{
-        //    jumpBufferCounter = jumpBufferTime;
-        //}
-        //else
-        //{
-        //    jumpBufferCounter -= Time.deltaTime;
-        //}
-
-        //if (coyoteTimeCounter > 0f && jumpBufferCounter > 0f && Time.time >= nextJumpTime)
-        //{
-        //    jump = true;
-
-        //}
         if (isGamePaused)
         {
+            return;
+        }
+
+        
+        if (IsShotLocked)
+        {
+            IsAiming = true;
+            horizontal = 0f;
+            isSprinting = false;
+            jump = false;
+            jumpBufferCounter = 0f;
             return;
         }
 
@@ -239,42 +190,17 @@ public class characterController : MonoBehaviour
         {
             jump = true;
         }
-
-        Debug.Log($"AIM | ppm={Input.GetMouseButton(1)} | grounded={IsGrounded()} | vy={rb2D.velocity.y:F3} | h={Input.GetAxisRaw("Horizontal")} | IsAiming={IsAiming}");
     }
 
     private void FixedUpdate()
     {
-        //if (isGamePaused)
-        //{
-        //    return;
-        //}
-
-        //if (horizontal != 0)
-        //{
-        //    moveSpeed = horizontal * (isSprinting ? sprintSpeed : walkSpeed);
-        //}
-        //else if(horizontal == 0)
-        //{
-        //    moveSpeed = 0f;
-        //}
-
-        //    rb2D.velocity = new Vector2(moveSpeed, rb2D.velocity.y);
-
-        //if (jump)
-        //{
-        //    rb2D.velocity = new Vector2(rb2D.velocity.x, jumpForce);
-        //    nextJumpTime = Time.time + jumpCooldown;
-        //    coyoteTimeCounter = 0f;
-        //    jumpBufferCounter = 0f;
-        //    jump = false;
-
         if (isGamePaused)
         {
             return;
         }
 
-        if (IsAiming)
+        
+        if (IsAiming || IsShotLocked)
         {
             moveSpeed = 0f;
             rb2D.velocity = new Vector2(0f, rb2D.velocity.y);
@@ -299,89 +225,33 @@ public class characterController : MonoBehaviour
             coyoteTimeCounter = 0f;
             jumpBufferCounter = 0f;
             jump = false;
-
-
-
         }
     }
+
     public bool IsGrounded()
     {
-        if(Physics2D.BoxCast(transform.position, boxSize, 0f, -transform.up, castDistance, groundLayer))
+        if (Physics2D.BoxCast(transform.position, boxSize, 0f, -transform.up, castDistance, groundLayer))
         {
-            
             return true;
         }
         else
         {
-           
             return false;
         }
-
     }
+
     private void PlayerFlip()
     {
         transform.rotation = Quaternion.Euler(0f, isFacingRight ? 0f : 180f, 0f);
-        
     }
 
-    
     private void OnDrawGizmos()
     {
-        Gizmos.DrawWireCube(transform.position-transform.up * castDistance, boxSize);
+        Gizmos.DrawWireCube(transform.position - transform.up * castDistance, boxSize);
     }
 
     private void UpdateAiming()
     {
-
-        //bool isGrounded = IsGrounded();
-        //bool wantsToAim = Input.GetMouseButton(1); 
-
-
-        //bool canAim = !isSprinting && isGrounded && !jump;
-        //IsAiming = wantsToAim && canAim;
-
-        //if (!IsAiming || aimCamera == null)
-        //{
-        //    AimVertical = 0f;
-        //    AimAngle = 0f;
-        //    return;
-        //}
-
-        //Vector3 origin = aimOrigin != null ? aimOrigin.position : transform.position;
-        //Vector3 mouseScreen = Input.mousePosition;
-        //mouseScreen.z = Mathf.Abs(aimCamera.transform.position.z - origin.z);
-
-        //Vector3 mouseWorld = aimCamera.ScreenToWorldPoint(mouseScreen);
-        //Vector2 delta = mouseWorld - origin;
-
-        //if (faceMouseWhenAiming && Mathf.Abs(delta.x) > 0.05f)
-        //{
-        //    bool shouldFaceRight = delta.x > 0f;
-        //    if (shouldFaceRight != isFacingRight)
-        //    {
-        //        isFacingRight = shouldFaceRight;
-        //        PlayerFlip();
-        //    }
-        //}
-
-
-        //float forwardX = isFacingRight ? delta.x : -delta.x;
-        //AimAngle = Mathf.Atan2(delta.y, Mathf.Max(forwardX, 0.001f)) * Mathf.Rad2Deg;
-
-
-        //if (delta.y > verticalDeadZone)
-        //{
-        //    AimVertical = 1f; 
-        //}
-        //else if (delta.y < -verticalDeadZone)
-        //{
-        //    AimVertical = -1f; 
-        //}
-        //else
-        //{
-        //    AimVertical = 0f; 
-        //}
-
         if (aimCamera == null)
         {
             AimVertical = 0f;
@@ -421,7 +291,15 @@ public class characterController : MonoBehaviour
         {
             AimVertical = 0f;
         }
+    }
 
+    
+    public void OnShotSequenceFinished()
+    {
+        if (weapon != null)
+        {
+            weapon.OnShotSequenceFinished();
+        }
     }
 
 }

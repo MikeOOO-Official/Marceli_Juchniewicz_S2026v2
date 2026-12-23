@@ -10,6 +10,13 @@ public class weaponController : MonoBehaviour
     [SerializeField] private float fireRate;
     [SerializeField] private float range;
     [SerializeField] private int damage;
+    [SerializeField] private float fullDamageDistance = 0.4f;
+    [SerializeField, Range(0f, 1f)] private float minDamageMultiplier = 0.2f;
+    [SerializeField, Min(1f)] private float damageFalloffPower = 2.0f;
+    [SerializeField] private float knockbackForcePerPellet = 1.5f;
+    [SerializeField] private float fullKnockbackDistance = 2f;
+    [SerializeField, Range(0f, 1f)] private float minKnockbackMultiplier = 0.15f;
+    [SerializeField, Min(1f)] private float knockbackFalloffPower = 2.5f;
     [SerializeField] private int pellets;
     [SerializeField] private float spreadAngle;
     [SerializeField] private bool snapToThreeZones = true;
@@ -183,12 +190,29 @@ public class weaponController : MonoBehaviour
             if (hit.collider != null)
             {
                 SpawnHitImpact(endPoint, hit.normal);
-                hit.collider.SendMessage("TakeDamage", damage, SendMessageOptions.DontRequireReceiver);
-            }
 
-            if (Random.value <= tracerChance)
-            {
-                SpawnTracer(origin, endPoint);
+                int finalDamage = CalculateDamage(hit.distance);
+                EnemyHealth enemyHealth = hit.collider.GetComponentInParent<EnemyHealth>();
+
+                if (enemyHealth != null)
+                {
+                    enemyHealth.TakeDamage(finalDamage);
+                }
+                else
+                {
+                    hit.collider.SendMessage("TakeDamage", finalDamage, SendMessageOptions.DontRequireReceiver);
+                }
+
+                // Odrzut tylko jeœli przeciwnik nadal ¿yje
+                if (enemyHealth == null || !enemyHealth.IsDead)
+                {
+                    EnemyMovement enemy = hit.collider.GetComponentInParent<EnemyMovement>();
+                    if (enemy != null)
+                    {
+                        float knockbackForce = CalculateKnockbackForce(hit.distance);
+                        enemy.ApplyKnockback(direction, knockbackForce);
+                    }
+                }
             }
         }
     }
@@ -363,4 +387,33 @@ public class weaponController : MonoBehaviour
             Debug.Log("Odblokowano po prze³adowaniu!");
         }
     }
+
+    private float CalculateKnockbackForce(float hitDistance)
+    {
+        if (range <= fullKnockbackDistance)
+        {
+            return knockbackForcePerPellet;
+        }
+
+        float t = Mathf.InverseLerp(fullKnockbackDistance, range, hitDistance);
+        float curve = Mathf.Pow(1f - t, knockbackFalloffPower);
+        float multiplier = Mathf.Lerp(minKnockbackMultiplier, 1f, curve);
+        return knockbackForcePerPellet * multiplier;
+    }
+
+    private int CalculateDamage(float hitDistance)
+    {
+        if (range <= fullDamageDistance)
+        {
+            return damage;
+        }
+
+        float t = Mathf.InverseLerp(fullDamageDistance, range, hitDistance);
+        float curve = Mathf.Pow(1f - t, damageFalloffPower);
+        float multiplier = Mathf.Lerp(minDamageMultiplier, 1f, curve);
+
+        int scaledDamage = Mathf.RoundToInt(damage * multiplier);
+        return minDamageMultiplier > 0f ? Mathf.Max(1, scaledDamage) : scaledDamage;
+    }
+
 }
